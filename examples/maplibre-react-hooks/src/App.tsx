@@ -359,7 +359,8 @@ export default function App() {
     loading: basemapLoading,
     error: basemapError,
   } = useVectorBasemapStyle({
-    options: { url: VECTOR_TILE_SERVER },
+    // No token or API key here, so the hook stays idle and the status shows "off".
+    options: { basemapEnum: 'arcgis/streets' },
   });
 
   useEffect(() => {
@@ -389,7 +390,7 @@ export default function App() {
     try {
       const results = await identify(
         { lng: center.lng, lat: center.lat },
-        { layers: 'all', map: esriMap as unknown as EsriMap },
+        { layers: 'all', map: esriMap ?? undefined },
       );
       const count = results?.features?.length ?? 0;
       log(`IdentifyFeatures returned ${count} feature(s)`);
@@ -497,7 +498,7 @@ export default function App() {
       <span style={{ fontWeight: 500, minWidth: 90 }}>{label}</span>
       {loading && <span style={BADGE_WARN}>loading</span>}
       {error && <span style={BADGE_ERR} title={error.message}>error</span>}
-      {!loading && !error && svc && <span style={BADGE_OK}>ready</span>}
+      {!loading && !error && !!svc && <span style={BADGE_OK}>ready</span>}
       {!loading && !error && !svc && <span style={{ color: '#9ca3af', fontSize: 11 }}>off</span>}
     </div>
   );
